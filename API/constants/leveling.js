@@ -195,7 +195,8 @@ const skillTables = {
     carpentry: 50,
     runecrafting: 25,
     social: 25,
-    dungeoneering: 50
+    dungeoneering: 50,
+    hunting: 25
   },
   maxedSkillCaps: {
     farming: 60,
@@ -220,7 +221,8 @@ const skillTables = {
     social: 25,
     dungeoneering: 50,
     dungeonClass: 50,
-    slayer: 9
+    slayer: 9,
+    hunting: 25
   },
   slayers: {
     zombie: [0, 5, 15, 200, 1000, 5000, 20000, 100000, 400000, 1000000],
