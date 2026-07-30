@@ -22,7 +22,7 @@ async function getGarden(profileID) {
   const { data } = await get(`https://api.hypixel.net/v2/skyblock/garden?key=${config.minecraft.API.hypixelAPIkey}&profile=${profileID}`);
 
   if (data === undefined || data.success === false) {
-    throw "Request to Hypixel API failed. Please try again!";
+    throw "Request to Hypixel API failed. Please try again! If this keeps happening, the bot's API key may need fixing - use /check-api-key or /update-api-key in Discord.";
   }
 
   const gardenData = data.garden;
