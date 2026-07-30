@@ -128,7 +128,9 @@ function getSkillAverage(profileData, hypixelPlayer, options = { decimals: 2, pr
       cap: skillLevelCaps[skillId]
     });
 
-    totalLevel += options.progress ? skill.levelWithProgress : skill.level;
+    const skillLevel = options.progress ? skill.levelWithProgress : skill.level;
+    // @ts-ignore
+    totalLevel += Math.min(skillLevel, skillTables.maxLevels[skillId] ?? skillLevel);
   }
 
   const average = totalLevel / skillTables.skills.filter((skill) => !(!options.cosmetic && skillTables.cosmeticSkills.includes(skill))).length;
@@ -168,6 +170,53 @@ function getSkillExperience(skill, level) {
 }
 
 /**
+ * Calculates the "overflow" level for xp earned past the normal level 60 cap. Unlike the base 1-60
+ * table, the xp cost per level here isn't fixed: every 10 levels the per-level delta doubles, but the
+ * single level that crosses into a new decade (61, 71, 81, ...) still costs prevLevel + the delta of the
+ * decade that just ended, with the doubled delta only applying from the following level onward.
+ * @param {number} xp Total skill xp.
+ * @returns {{ overflowLevel: number, level: number, levelWithProgress: number, xpCurrent: number, xpForNext: number, progress: number }}
+ */
+function getOverflowLevel(xp) {
+  const baseXp = getSkillExperience("default", 60);
+
+  if (typeof xp !== "number" || isNaN(xp) || xp < baseXp) {
+    return { overflowLevel: 0, level: 60, levelWithProgress: 60, xpCurrent: 0, xpForNext: baseXp, progress: 0 };
+  }
+
+  let level = 60;
+  let cumulative = baseXp;
+  let cost = getXpTable("default")[60];
+
+  while (true) {
+    const n = level + 1 - 60;
+    const segment = Math.ceil(n / 10);
+    const isDecadeCrossing = (n - 1) % 10 === 0 && segment > 1;
+    const usedDelta = 600000 * 2 ** (isDecadeCrossing ? segment - 2 : segment - 1);
+
+    const nextCost = cost + usedDelta;
+    const nextCumulative = cumulative + nextCost;
+
+    if (nextCumulative > xp) {
+      const xpCurrent = xp - cumulative;
+
+      return {
+        overflowLevel: level - 60,
+        level,
+        levelWithProgress: level + xpCurrent / nextCost,
+        xpCurrent,
+        xpForNext: nextCost,
+        progress: xpCurrent / nextCost
+      };
+    }
+
+    cumulative = nextCumulative;
+    cost = nextCost;
+    level++;
+  }
+}
+
+/**
  * Calculates the total social skill experience for a given profile.
  * @param {import("../../types/profiles.js").Profile} profile The profile object containing skill data.
  * @returns {number} The total social skill experience.
@@ -184,5 +233,6 @@ module.exports = {
   getXpTable,
   getSkillLevelCaps,
   getSkillExperience,
-  getSocialSkillExperience
+  getSocialSkillExperience,
+  getOverflowLevel
 };
