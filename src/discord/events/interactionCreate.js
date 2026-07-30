@@ -20,7 +20,9 @@ module.exports = {
         }
 
         console.discord(`${interaction.user.username} - [${interaction.commandName}]`);
-        await interaction.deferReply({ ephemeral: false }).catch(() => {});
+        if (command.opensModal !== true) {
+          await interaction.deferReply({ ephemeral: false }).catch(() => {});
+        }
         if (memberRoles.some((role) => config.discord.commands.blacklistRoles.includes(role))) {
           throw new HypixelDiscordChatBridgeError("You are blacklisted from the bot.");
         }
@@ -63,6 +65,15 @@ module.exports = {
         const embed = new SuccessEmbed(`Successfully accepted **${username}** into the guild.`);
 
         await interaction.followUp({ embeds: [embed] });
+      } else if (interaction.isModalSubmit()) {
+        const command = [...interaction.client.commands.values()].find((cmd) => cmd.modalCustomId === interaction.customId);
+        if (command === undefined || typeof command.handleModalSubmit !== "function") {
+          return;
+        }
+
+        console.discord(`${interaction.user.username} - [modal:${interaction.customId}]`);
+        await interaction.deferReply({ ephemeral: true }).catch(() => {});
+        await command.handleModalSubmit(interaction);
       }
     } catch (error) {
       console.error(error);
@@ -77,7 +88,7 @@ module.exports = {
 
       if (error instanceof HypixelDiscordChatBridgeError === false) {
         const username = interaction.user.username ?? interaction.user.tag ?? "Unknown";
-        const commandOptions = JSON.stringify(interaction.options.data) ?? "Unknown";
+        const commandOptions = JSON.stringify(interaction.options?.data) ?? "Unknown";
         const commandName = interaction.commandName ?? "Unknown";
         const errorStack = error.stack ?? error ?? "Unknown";
         const userID = interaction.user.id ?? "Unknown";
