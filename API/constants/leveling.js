@@ -205,7 +205,7 @@ const skillTables = {
   skills: ["combat", "farming", "fishing", "mining", "foraging", "enchanting", "alchemy", "carpentry", "runecrafting", "social", "taming"],
   classes: ["healer", "mage", "berserk", "archer", "tank"],
   cosmeticSkills: ["runecrafting", "social"],
-  infiniteLeveling: ["dungeoneering", "skyblockLevel", "mining"],
+  infiniteLeveling: ["dungeoneering", "skyblockLevel"],
   maxLevels: {
     default: 60,
     farming: 60,
