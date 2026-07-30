@@ -48,11 +48,11 @@ async function getLatestProfile(uuid, options = { museum: false, garden: false }
     getUsername(uuid),
     get(`https://api.hypixel.net/v2/skyblock/profiles?key=${config.minecraft.API.hypixelAPIkey}&uuid=${uuid}`)
   ]).catch((error) => {
-    throw error?.response?.data?.cause ?? "Request to Hypixel API failed. Please try again!";
+    throw error?.response?.data?.cause ?? "Request to Hypixel API failed. Please try again! If this keeps happening, the bot's API key may need fixing - use /check-api-key or /update-api-key in Discord.";
   });
 
   if (profileRes.success === false) {
-    throw "Request to Hypixel API failed. Please try again!";
+    throw "Request to Hypixel API failed. Please try again! If this keeps happening, the bot's API key may need fixing - use /check-api-key or /update-api-key in Discord.";
   }
 
   /** @type {import("../../types/profiles").Profile[]} */

@@ -217,6 +217,39 @@ function getOverflowLevel(xp) {
 }
 
 /**
+ * Calculates the skill average using overflow levels (post-60 progress) in place of the capped
+ * level for any skill that has overflowed. Mirrors getSkillAverage's skill set and exclusions.
+ * @param {import("../stats/skills.types.js").Skills} skills Per-skill level data from getSkills().
+ * @param {{
+ *  decimals?: number;
+ *  cosmetic?: boolean;
+ * }} [options={}]
+ * @returns {string} The overflow skill average.
+ */
+function getOverflowSkillAverage(skills, options = { decimals: 2, cosmetic: false }) {
+  let totalLevel = 0;
+  let count = 0;
+
+  for (const skillId of skillTables.skills) {
+    if (!options.cosmetic && skillTables.cosmeticSkills.includes(skillId)) {
+      continue;
+    }
+
+    count++;
+
+    const skill = skills[skillId];
+    if (skill === undefined) {
+      continue;
+    }
+
+    const overflow = getOverflowLevel(skill.xp);
+    totalLevel += overflow.overflowLevel > 0 ? overflow.levelWithProgress : skill.levelWithProgress;
+  }
+
+  return (totalLevel / count).toFixed(options.decimals ?? 2);
+}
+
+/**
  * Calculates the total social skill experience for a given profile.
  * @param {import("../../types/profiles.js").Profile} profile The profile object containing skill data.
  * @returns {number} The total social skill experience.
@@ -234,5 +267,6 @@ module.exports = {
   getSkillLevelCaps,
   getSkillExperience,
   getSocialSkillExperience,
-  getOverflowLevel
+  getOverflowLevel,
+  getOverflowSkillAverage
 };

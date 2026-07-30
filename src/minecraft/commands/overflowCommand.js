@@ -1,6 +1,6 @@
 const { getLatestProfile } = require("../../../API/functions/getLatestProfile.js");
 const { formatNumber, titleCase } = require("../../contracts/helperFunctions.js");
-const { getOverflowLevel } = require("../../../API/constants/skills.js");
+const { getOverflowLevel, getOverflowSkillAverage } = require("../../../API/constants/skills.js");
 const { getSkills } = require("../../../API/stats/skills.js");
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
 
@@ -37,6 +37,8 @@ class OverflowCommand extends minecraftCommand {
         return this.send(`${username} has no skills.`);
       }
 
+      const overflowAverage = getOverflowSkillAverage(skills);
+
       const formattedSkills = Object.entries(skills).map(([type, data]) => {
         const overflow = getOverflowLevel(data.xp);
         const level = overflow.overflowLevel > 0 ? overflow.levelWithProgress : data.levelWithProgress;
@@ -44,7 +46,7 @@ class OverflowCommand extends minecraftCommand {
         return `${titleCase(type)}: ${level.toFixed(2)}, ${formatNumber(data.xp)} XP`;
       });
 
-      this.send(`${username}'s Overflow: ${formattedSkills.join(", ")}`);
+      this.send(`${username}'s Overflow: Skill Average: ${overflowAverage}, ${formattedSkills.join(", ")}`);
     } catch (error) {
       this.send(`[ERROR] ${error}`);
     }
