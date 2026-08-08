@@ -187,7 +187,7 @@ const skillTables = {
     farming: 50,
     mining: 60,
     combat: 60,
-    foraging: 50,
+    foraging: 54,
     fishing: 50,
     enchanting: 60,
     alchemy: 50,
