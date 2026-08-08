@@ -5,7 +5,6 @@ const ErrorHandler = require("./handlers/ErrorHandler.js");
 const ChatHandler = require("./handlers/ChatHandler.js");
 const CommandHandler = require("./CommandHandler.js");
 const config = require("../../config.json");
-const mineflayer = require("mineflayer");
 const Filter = require("bad-words");
 
 const filter = new Filter();
@@ -24,27 +23,27 @@ class MinecraftManager extends CommunicationBridge {
   }
 
   connect() {
+    // Test-mode fork: no mineflayer connection to Hypixel, no Minecraft account required.
+    // A stub is used instead of a real bot so bot-dependent commands fail gracefully
+    // via the existing `requiresBot` gate instead of crashing.
     global.bot = this.createBotConnection();
     this.bot = bot;
 
     this.errorHandler.registerEvents(this.bot);
     this.stateHandler.registerEvents(this.bot);
     this.chatHandler.registerEvents(this.bot);
-
-    require("./other/eventNotifier.js");
-    require("./other/skyblockNotifier.js");
   }
 
   createBotConnection() {
-    return mineflayer.createBot({
-      host: "mc.hypixel.net",
-      port: 25565,
-      auth: "microsoft",
-      version: "1.8.9",
-      viewDistance: "tiny",
-      chatLengthLimit: 256,
-      profilesFolder: "./auth-cache"
-    });
+    return {
+      _client: {},
+      username: undefined,
+      player: undefined,
+      chat: () => {},
+      end: async () => {},
+      on: () => {},
+      removeListener: () => {}
+    };
   }
 
   async onBroadcast({ channel, username, message, replyingTo, discord }) {

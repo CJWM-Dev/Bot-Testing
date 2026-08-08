@@ -1,3 +1,15 @@
+# Bot Testing
+
+> [!NOTE] **This is a bridge-less testing fork** of [AirmailSoap3209/hypixel-discord-chat-bridge](https://github.com/AirmailSoap3209/hypixel-discord-chat-bridge). The
+> mineflayer/Hypixel Minecraft-bot connection has been removed entirely, so there is **no Minecraft account or Microsoft login required**. It exists so people can spin up
+> the Discord bot and try out the Discord slash commands without setting up a real Hypixel guild bridge.
+>
+> Because there's no live Hypixel bot connection, guild-management commands that depend on it are disabled and reply with "Bot doesn't seem to be connected to Hypixel":
+> `/kick`, `/mute`, `/unmute`, `/promote`, `/demote`, `/invite`, `/online`, `/guildtop`, `/blacklist`, `/execute`, `/gexpcheck`, `/update-channels`, `/info`, and guild role
+> sync via `/update` / `/verify` / `/force-verify` / `/force-update` / `/unverify`. Everything else — `/help`, `/ping`, `/uptime`, `/requirements`, `/linked`,
+> `/check-api-key`, `/update-api-key`, `/inactivity`, etc. — works normally. Commands backed by the Hypixel REST API still need a free
+> [Hypixel API key](https://developer.hypixel.net/) in `config.json`; that part was left untouched.
+
 # Hypixel Discord Chat Bridge
 
 A two-way chat bridge between [Hypixel](https://hypixel.net/) guild chat and a [Discord](https://discord.com/) channel. The application utilizes
@@ -6,6 +18,8 @@ with Hypixel.
 
 > [!WARNING] This software allows access to Hypixel using Mineflayer, a non-standard Minecraft client. Using this application carries the risk of your Minecraft account
 > being banned from Hypixel. Therefore, use it at your own discretion. I hold no responsibility for any bans resulting from its usage.
+>
+> **In this test-mode fork, mineflayer never actually connects, so this risk does not apply.**
 
 <hr>
 
@@ -24,27 +38,27 @@ that went into it. Thank you!
 
 - Git
 - NodeJS >= 20.18.3
-- A Minecraft account
 
 ### Setup Guide for NodeJS
 
 To get started, clone down the repository using:
 
-    git clone https://github.com/DuckySoLucky/hypixel-discord-chat-bridge.git
+    git clone https://github.com/CJWM-Dev/Bot-Testing.git
 
-Next go into the `hypixel-discord-chat-bridge` folder and install all the dependencies using NPM.
+Next go into the `Bot-Testing` folder and install all the dependencies using NPM.
 
     npm install
 
 While the dependencies are being installed you can edit the configuration file. The configuration file is called `config.example.json`. It is pretty self explanatory, but
 if you need help with it, you can check out the [Configuration](#configuration) section. Once you are done editing, save it as another file by the name of `config.json`.
-Both files are required for the bot to work.
+Both files are required for the bot to work. At minimum you only need `discord.bot.token` and `discord.bot.serverID` filled in — no Minecraft account and no Hypixel API
+key are required to start; a Hypixel API key only unlocks the stats/requirements commands.
 
 Once edited and the dependencies are installed, you can start the application using:
 
     node index.js
 
-Using the link provided in the console, you sign into the Minecraft account of your choice.
+No Minecraft login prompt will appear — the bot connects straight to Discord.
 
 ## Docker
 
@@ -52,7 +66,6 @@ Using the link provided in the console, you sign into the Minecraft account of y
 
 - Git
 - Docker >= 20<br> _Older versions may also work, but have not been tested._
-- A Minecraft account
 
 ### Setup
 
@@ -60,13 +73,12 @@ In here we are going to clone the repository, set up the configuration file, vol
 
 - Clone the repository and enter the directory:
 
-      git clone https://github.com/DuckySoLucky/hypixel-discord-chat-bridge.git
-      cd hypixel-discord-chat-bridge
+      git clone https://github.com/CJWM-Dev/Bot-Testing.git
+      cd Bot-Testing
 
 - Configure the volume directories in /opt/ as `root`:
 
       mkdir -p /opt/docker/hypixel-discord-chat-bridge/data/
-      mkdir -p /opt/docker/hypixel-discord-chat-bridge/auth-cache/
 
 - Move the following files into the directory using:
 
@@ -84,11 +96,10 @@ In here we are going to clone the repository, set up the configuration file, vol
 
       docker build . -t hypixel-discord-chat-bridge:latest
 
-- Once the image is built, you can run the container for the first time using:
+- Once the image is built, you can run the container using:
 
-      docker run -it \
+      docker run -d \
           -v /opt/docker/hypixel-discord-chat-bridge/data:/usr/src/app/data \
-          -v /opt/docker/hypixel-discord-chat-bridge/auth-cache:/usr/src/app/auth-cache \
           -v /opt/docker/hypixel-discord-chat-bridge/config.json:/usr/src/app/config.json \
           -v /opt/docker/hypixel-discord-chat-bridge/messages.json:/usr/src/app/messages.json \
           -v /etc/localtime:/etc/localtime:ro \
@@ -96,15 +107,7 @@ In here we are going to clone the repository, set up the configuration file, vol
           --name hypixel-discord-chat-bridge \
           hypixel-discord-chat-bridge:latest
 
-- Using the link provided in the console, sign in to the minecraft account that you want to use.
-
-- Once you are signed in, you can stop the container using:
-
-      Ctrl + C
-
-- Now you can start the container using:
-
-      docker start hypixel-discord-chat-bridge
+  No Minecraft account sign-in step is needed — the container connects straight to Discord.
 
 ## Configuration
 

@@ -17,6 +17,10 @@ const fs = require("fs");
 const { getUsername } = require("../../contracts/API/mowojangAPI.js");
 
 async function updateRoles({ discordId, uuid }) {
+  if (!bot.username) {
+    throw new HypixelDiscordChatBridgeError("Guild role sync isn't available in test mode (no Hypixel bot connected).");
+  }
+
   const member = await guild.members.fetch(discordId);
   if (!member) {
     return;
