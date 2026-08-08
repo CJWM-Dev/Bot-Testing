@@ -28,6 +28,10 @@ class minecraftCommand {
    * @param {boolean} isErrorMessage - Flag to prevent recursive error messages
    */
   async send(message, maxRetries = 5, isErrorMessage = false) {
+    if (this.discordReply) {
+      return this.discordReply(message);
+    }
+
     if (!bot?._client?.chat) {
       return;
     }

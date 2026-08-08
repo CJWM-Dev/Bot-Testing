@@ -19,7 +19,7 @@ class CommandHandler {
     }
   }
 
-  handle(player, message, officer) {
+  handle(player, message, officer, replyFn) {
     if (message.startsWith(this.prefix)) {
       if (config.minecraft.commands.normal === false) {
         return;
@@ -35,6 +35,15 @@ class CommandHandler {
 
       console.minecraft(`${player} - [${command.name}] ${message}`);
       command.officer = officer;
+
+      if (replyFn) {
+        command.discordReply = replyFn;
+        Promise.resolve(command.onCommand(player, message)).finally(() => {
+          delete command.discordReply;
+        });
+        return;
+      }
+
       command.onCommand(player, message);
     } else if (message.startsWith("-") && message.startsWith("- ") === false) {
       if (config.minecraft.commands.soopy === false || message.at(1) === "-") {

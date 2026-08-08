@@ -30,6 +30,13 @@ class MessageHandler {
         return;
       }
 
+      const commandHandler = this.discord.app.minecraft.chatHandler.command;
+      if (content.startsWith(commandHandler.prefix)) {
+        const officer = message.channel.id === config.discord.channels.officerChannel;
+        commandHandler.handle(username, content, officer, (reply) => message.channel.send(String(reply).slice(0, 1900)));
+        return;
+      }
+
       const formattedUsername = this.formatEmojis(username);
 
       const messageData = {
